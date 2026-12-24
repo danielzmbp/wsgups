@@ -1,6 +1,9 @@
 channels:
+ - conda-forge
  - bioconda
- - anaconda
 dependencies:
  - phyphy
  - pandas
+ - numpy
+ - ete3
+ - six
