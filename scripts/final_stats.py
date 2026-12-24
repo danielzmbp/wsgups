@@ -94,9 +94,7 @@ spec_name = pd.DataFrame(spec_name_list, columns=["index", "species"]).set_index
 
 spec_name["children"] = spec_name.index
 
-spec_name.replace(r"\.", "_", regex=True, inplace=True)
-
-spec_name.replace(r"-", "_", regex=True, inplace=True)
+spec_name = spec_name.replace(r"[.-]", "_", regex=True)
 
 spec_name["ps"] = spec_name["children"].isin(r_dd["children"])
 
@@ -131,9 +129,9 @@ for infile in proteome:
 
 all_annotations = pd.concat(annotations).reset_index()
 
-all_annotations["protein_accession"].replace(r"\.", "_", regex=True, inplace=True)
-
-all_annotations["protein_accession"].replace(r"-", "_", regex=True, inplace=True)
+all_annotations["protein_accession"] = all_annotations["protein_accession"].replace(
+    r"[.-]", "_", regex=True
+)
 
 all_annotations["ps"] = np.where(
     all_annotations["protein_accession"].isin(r_dd["children"]), 1, 0
@@ -143,9 +141,12 @@ families = pd.read_csv("fam.txt", sep=r"\s+", header=None)
 
 families = families[1].str.split(",", expand=True).fillna(value=np.nan)
 
-families = families.dropna(subset=[1]).melt().dropna()
-
-dups = families["value"].replace(r"\.", "_", regex=True)
+# a second column only exists when some species has more than one gene in a family
+if families.shape[1] > 1:
+    families = families.dropna(subset=[1]).melt().dropna()
+    dups = families["value"].replace(r"[.-]", "_", regex=True)
+else:
+    dups = pd.Series([], dtype=str)
 
 all_annotations["dups"] = np.where(
     all_annotations["protein_accession"].isin(dups), 1, 0
@@ -153,7 +154,7 @@ all_annotations["dups"] = np.where(
 
 # Make GO associations file
 
-all_annotations["go"] = all_annotations["go"].str.replace("|", ",")
+all_annotations["go"] = all_annotations["go"].str.replace("|", ",", regex=False)
 
 all_annotations[["protein_accession", "go"]].dropna().to_csv(
     snakemake.output[1], sep="\t", index=False

@@ -19,9 +19,20 @@ pillars["family"] = pillars.index
 
 melted = pillars.melt(["family", "count"])
 
-melted[melted["count"] >= snakemake.params[0]].dropna()[["family", "value"]].to_csv(
-    "fam.txt", "\t", index=False, header=False
-)
+cutoff = snakemake.params[0]
+
+selected = melted[melted["count"] >= cutoff].dropna()[["family", "value"]]
+
+if selected.empty:
+    raise SystemExit(
+        f"No protein family has at least {cutoff} members, so there is nothing "
+        "to analyse. This usually means too few input genomes. Lower the "
+        "minimum family size with --config cutoff=<n> (e.g. --config cutoff=2), "
+        "but note that the HyPhy tests need a reasonable number of taxa to give "
+        "meaningful results."
+    )
+
+selected.to_csv("fam.txt", sep="\t", index=False, header=False)
 
 # # Modify fam.txt to put duplications in the same family
 
@@ -44,7 +55,9 @@ merged.replace(to_replace=[None], value=np.nan, inplace=True)
 
 merged["value"].dropna().str.contains(",").value_counts()
 
-merged[["0_x", "value"]].dropna().to_csv("fam_dup.txt", "\t", index=False, header=False)
+merged[["0_x", "value"]].dropna().to_csv(
+    "fam_dup.txt", sep="\t", index=False, header=False
+)
 
 # # Make files for the nucleotide sequences
 

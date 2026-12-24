@@ -1,6 +1,11 @@
 channels:
+ - conda-forge
  - bioconda
- - anaconda
 dependencies:
+ # ete3 imports the cgi module, which Python 3.13 removed
+ - python<3.13
  - phyphy
  - pandas
+ - numpy
+ - ete3
+ - six

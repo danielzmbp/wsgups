@@ -2,9 +2,9 @@
 A snakemake pipeline for Whole-genome Screening of Genes Under Positive Selection (WSGUPS).
 
 ## Requirements
-* Conda
-* Snakemake > 5.0
-* Biopython
+* Conda (or Mamba)
+* Snakemake >= 5.0 (tested with Snakemake 9)
+* Pandas and Biopython in the environment Snakemake runs from
 
 ## Instructions
 * Clone this repository to your local computer:
@@ -17,10 +17,16 @@ them in a folder named `samples` in the same directory as the `Snakefile`.
 * All fasta headers should be the same for the protein and its coding region, unique and have no spaces.
 * Run snakemake from the wsgups folder with the command:
 `snakemake --snakefile Snakefile --use-conda -j <cpu cores to use> -k`
+* Only protein families with at least 5 members are analysed. With few genomes
+this can leave nothing to analyse, in which case the pipeline stops with a
+message. Lower the threshold with `--config cutoff=<n>`, for example
+`--config cutoff=2`, keeping in mind that the HyPhy tests need a reasonable
+number of taxa for meaningful results.
 * Use absrel_results notebook to analyze the results.
 
 ## Output files
-* `all_ann.tsv`: the main result file. It's a tab separated table which includes all annotations with annotated positive selection results.
+All output files are written to the `final_results` folder:
+* `all_ann.csv`: the main result file. A comma separated table which includes all annotations with annotated positive selection results.
 * `gene_species_assoc.csv`: gene and species in csv format.
 * `go_mapping.csv`: GO associations file.
 
