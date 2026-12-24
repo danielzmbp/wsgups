@@ -141,9 +141,12 @@ families = pd.read_csv("fam.txt", sep=r"\s+", header=None)
 
 families = families[1].str.split(",", expand=True).fillna(value=np.nan)
 
-families = families.dropna(subset=[1]).melt().dropna()
-
-dups = families["value"].replace(r"[.-]", "_", regex=True)
+# a second column only exists when some species has more than one gene in a family
+if families.shape[1] > 1:
+    families = families.dropna(subset=[1]).melt().dropna()
+    dups = families["value"].replace(r"[.-]", "_", regex=True)
+else:
+    dups = pd.Series([], dtype=str)
 
 all_annotations["dups"] = np.where(
     all_annotations["protein_accession"].isin(dups), 1, 0
